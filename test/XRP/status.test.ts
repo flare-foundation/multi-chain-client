@@ -23,7 +23,6 @@ describe(`Block Xrp base test (${getTestFile(__filename)})`, function () {
 
     it("Should get status version ", async function () {
         const version = status.version.split("_");
-        console.log(version);
         expect(version[0]).to.be.oneOf(["3.1.0", "3.1.2", "3.1.3", "3.4.0", "3.4.1"]);
     });
 
