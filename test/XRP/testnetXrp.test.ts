@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { TransactionMetadata } from "xrpl";
-import { MCC, TransactionSuccessStatus } from "../../src";
+import { MCC, TransactionSuccessStatus, retry } from "../../src";
 import { XrpTransaction } from "../../src/base-objects";
 
 const XRPMccConnection = {
@@ -24,7 +24,7 @@ describe("XRP testnet client tests", () => {
 
     describe("Should be able to get block height", function () {
         it(`Should be able to get block height `, async () => {
-            const height = await client.getBlockHeight();
+            const height = await retry("XRP.getBlockHeight", () => client.getBlockHeight());
             expect(height).to.be.greaterThan(70_000_000);
         });
     });
@@ -32,7 +32,7 @@ describe("XRP testnet client tests", () => {
     describe("Basic functionalities", function () {
         it("Should return block if exists", async () => {
             const n = 69453782;
-            const block = await client.getBlock(n);
+            const block = await retry("XRP.getBlock", () => client.getBlock(n));
             if (block) {
                 expect(block.number).to.equal(n);
             }
@@ -48,8 +48,8 @@ describe("XRP testnet client tests", () => {
         });
 
         it("Should return transaction if exists", async () => {
-            const txResponse = await client.getTransaction(
-                "0x0569969AFDAF91BFCFF709D49FE23DD5656335AFD0A3879C03C8EFADEF83A0C2"
+            const txResponse = await retry("XRP.getTransaction", () =>
+                client.getTransaction("0x0569969AFDAF91BFCFF709D49FE23DD5656335AFD0A3879C03C8EFADEF83A0C2")
             );
             expect(txResponse).to.not.equal(null);
         });
@@ -74,7 +74,7 @@ describe("XRP testnet client tests", () => {
 
         before(async function () {
             testnetClient = new MCC.XRP(XRPTestnetConnection);
-            transaction = await testnetClient.getTransaction(txid);
+            transaction = await retry("XRP.getTransaction", () => testnetClient.getTransaction(txid));
         });
 
         it("Fetches the transaction", function () {

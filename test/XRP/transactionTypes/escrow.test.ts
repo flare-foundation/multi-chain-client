@@ -1,5 +1,12 @@
 import { expect } from "chai";
-import { AddressAmount, BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash } from "../../../src";
+import {
+    AddressAmount,
+    BalanceDecreasingSummaryStatus,
+    MCC,
+    XrpTransaction,
+    standardAddressHash,
+    retry,
+} from "../../../src";
 import { AddressAmountEqual, getTestFile, singleAddressAmountEqual } from "../../testUtils";
 
 const XRPMccConnection = {
@@ -29,7 +36,7 @@ describe(`Escrow types (${getTestFile(__filename)})`, function () {
         const addressRec = "ra5nK24KXen9AHvsdFTKHSANinZseWnPcX";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", function () {
@@ -84,7 +91,7 @@ describe(`Escrow types (${getTestFile(__filename)})`, function () {
         const addressRec = "ra5nK24KXen9AHvsdFTKHSANinZseWnPcX";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", function () {
@@ -143,7 +150,7 @@ describe(`Escrow types (${getTestFile(__filename)})`, function () {
         const addressRec = "rKDvgGUsNPZxsgmoemfrgXPS2Not4co2op";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", function () {

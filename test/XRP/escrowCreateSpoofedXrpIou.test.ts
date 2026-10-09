@@ -11,6 +11,7 @@ import {
     XrpTransaction,
     ZERO_BYTES_32,
     standardAddressHash,
+    retry,
 } from "../../src";
 import { AddressAmountEqual, getTestFile, singleAddressAmountEqual } from "../testUtils";
 
@@ -47,7 +48,7 @@ describe(`EscrowCreate with a spoofed "XRP" IOU (${getTestFile(__filename)})`, f
 
     before(async function () {
         MccClient = new MCC.XRP(XRPMccConnection);
-        transaction = await MccClient.getTransaction(txId);
+        transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
     });
 
     it("should construct the transaction object", function () {

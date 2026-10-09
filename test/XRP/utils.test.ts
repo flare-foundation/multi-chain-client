@@ -4,6 +4,7 @@ import {
     rippleAddressToBytes,
     rippleTimeToUnixEpoch,
     unixEpochToRippleTime,
+    retry,
 } from "../../src";
 import { assert, expect } from "chai";
 import { GETTERS_AMOUNTS, GETTERS_BASIC, GETTERS_BN, GETTERS_LISTS } from "../testUtils";
@@ -108,7 +109,9 @@ describe("Test utils ", function () {
             };
             const client = new MCC.XRP(XRPMccConnection);
 
-            tx = await client.getTransaction("CFD798AA6AB21AAAF9459A59A7AF4C8A8414374F735D585D605D493317EFCC05");
+            tx = await retry("XRP.getTransaction", () =>
+                client.getTransaction("CFD798AA6AB21AAAF9459A59A7AF4C8A8414374F735D585D605D493317EFCC05")
+            );
         });
 
         for (const getters of [GETTERS_AMOUNTS, GETTERS_BASIC, GETTERS_BN, GETTERS_LISTS]) {

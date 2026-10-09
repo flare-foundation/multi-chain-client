@@ -6,6 +6,7 @@ import {
     TransactionSuccessStatus,
     standardAddressHash,
     ZERO_BYTES_32,
+    retry,
 } from "../../src";
 import { getTestFile } from "../testUtils";
 
@@ -264,7 +265,7 @@ describe(`xrpPaymentSummary fixture tests (${getTestFile(__filename)})`, () => {
             let transaction: XrpTransaction;
             before(async () => {
                 const client = new MCC.XRP(XRPMccConnection);
-                transaction = await client.getTransaction(txid);
+                transaction = await retry("XRP.getTransaction", () => client.getTransaction(txid));
             });
 
             it("should return expected status", () => {

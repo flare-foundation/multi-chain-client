@@ -33,8 +33,8 @@ describe(`XRP transactions in full block vs transactions from getTransaction (${
 
             before(async () => {
                 client = new MCC.XRP(XRPMccConnection);
-                block = await client.getBlock(blockNumber);
-                fullBlock = await client.getFullBlock(blockNumber);
+                block = await retry("XRP.getBlock", () => client.getBlock(blockNumber));
+                fullBlock = await retry("XRP.getFullBlock", () => client.getFullBlock(blockNumber));
             });
 
             it("Block and Full block transaction count should be equal", () => {

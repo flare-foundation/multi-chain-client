@@ -7,6 +7,7 @@ import {
     TransactionSuccessStatus,
     XrpTransaction,
     standardAddressHash,
+    retry,
 } from "../../src";
 import { AddressAmountEqual } from "../testUtils";
 
@@ -24,7 +25,7 @@ describe("Failed transactions", function () {
         const tx_id = "1EB2504C2632414C110D74EE2A1E9357CE2845672D2FEB5BC79160AB25067A8D";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(tx_id);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(tx_id));
         });
 
         it("Should get txId", function () {
@@ -73,7 +74,7 @@ describe("Failed transactions", function () {
         const tx_id = "585D3AAEF6ABF72B6E43F54FDCFA3F6AFA463BA3C28B0D787F0C10AAD2178A5B";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(tx_id);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(tx_id));
         });
 
         it("Should get txId", function () {

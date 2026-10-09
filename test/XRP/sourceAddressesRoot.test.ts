@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { MCC, XrpTransaction } from "../../src";
+import { MCC, XrpTransaction, retry } from "../../src";
 import { getTestFile } from "../testUtils";
 import { ZERO_BYTES_32 } from "@flarenetwork/js-flare-common";
 
@@ -41,14 +41,14 @@ describe(`XRP sourceAddressesRoot tests (${getTestFile(__filename)})`, function 
 
     for (const { txid, expected } of SOURCE_ADDRESS_ROOT_FIXTURES) {
         it(`Should get correct sourceAddressesRoot for ${txid}`, async function () {
-            const transaction: XrpTransaction = await client.getTransaction(txid);
+            const transaction: XrpTransaction = await retry("XRP.getTransaction", () => client.getTransaction(txid));
             expect(transaction.sourceAddressesRoot).to.eq(expected);
         });
     }
 
     for (const { txid, destinationAddressHash } of SOURCE_ADDRESS_ROOT_FIXTURES) {
         it(`Should get correct destinationAddressHash for ${txid}`, async function () {
-            const transaction: XrpTransaction = await client.getTransaction(txid);
+            const transaction: XrpTransaction = await retry("XRP.getTransaction", () => client.getTransaction(txid));
             const paymentSummary = transaction.xrpPaymentSummary();
             if (paymentSummary.response) {
                 expect(paymentSummary.response.receivingAddressHash).to.eq(destinationAddressHash);

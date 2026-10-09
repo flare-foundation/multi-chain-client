@@ -1,5 +1,12 @@
 import { expect } from "chai";
-import { AddressAmount, BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash } from "../../../src";
+import {
+    AddressAmount,
+    BalanceDecreasingSummaryStatus,
+    MCC,
+    XrpTransaction,
+    standardAddressHash,
+    retry,
+} from "../../../src";
 import { AddressAmountEqual, getTestFile } from "../../testUtils";
 
 const XRPMccConnection = {
@@ -20,8 +27,8 @@ describe(`createOffer type (${getTestFile(__filename)})`, function () {
     describe("Offer not accepted at the time", function () {
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "0CD69FD1F0A890CC57CDA430213FD294F7D65FF4A0F379A0D09D07A222D324E6"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("0CD69FD1F0A890CC57CDA430213FD294F7D65FF4A0F379A0D09D07A222D324E6")
             );
         });
         const sourceAddress = "rJkg989h7fPaJLm9CEyAsdvwgZYtKs2zzz";

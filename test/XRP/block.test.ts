@@ -1,5 +1,5 @@
 import chai, { expect } from "chai";
-import { MCC, XrpBlock } from "../../src";
+import { MCC, XrpBlock, retry } from "../../src";
 import { getTestFile } from "../testUtils";
 import chaiAsPromised from "chai-as-promised";
 
@@ -19,7 +19,7 @@ describe(`Block Xrp base test (${getTestFile(__filename)})`, function () {
 
     before(async function () {
         MccClient = new MCC.XRP(XRPMccConnection);
-        block = await MccClient.getBlock(blockHash);
+        block = await retry("XRP.getBlock", () => MccClient.getBlock(blockHash));
     });
 
     it("Should get block", async function () {
@@ -62,7 +62,7 @@ describe(`Block Xrp base test (${getTestFile(__filename)})`, function () {
     });
 
     it("Should get block", async function () {
-        const block2 = await MccClient.getBlock(blockHash);
+        const block2 = await retry("XRP.getBlock", () => MccClient.getBlock(blockHash));
         expect(block2).to.not.eq(undefined);
     });
 
