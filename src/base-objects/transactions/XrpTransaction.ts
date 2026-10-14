@@ -523,7 +523,7 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
     }
 
     public paymentSummary(props: PaymentSummaryProps): PaymentSummaryResponse {
-        if (this.type === "Payment" && this.isNativePayment) {
+        if (this.isNativePayment) {
             // Is native transfer
             // Successful transaction of type payment always only one source and one receiving address
             if (
@@ -641,7 +641,7 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                         sourceAddressHash: standardAddressHash(spendAmount.address),
                         sourceAddress: spendAmount.address,
                         spentAmount: spendAmount.amount,
-                        paymentReference: this.type === "Payment" ? this.stdPaymentReference : ZERO_BYTES_32,
+                        paymentReference: this.isNativePayment ? this.stdPaymentReference : ZERO_BYTES_32,
                         transactionStatus: this.successStatus,
                         isFull: true,
                     },
@@ -660,7 +660,7 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                     sourceAddressHash: standardAddressHash(feeSigner.address),
                     sourceAddress: feeSigner.address,
                     spentAmount: feeSigner.amount,
-                    paymentReference: this.type === "Payment" ? this.stdPaymentReference : ZERO_BYTES_32,
+                    paymentReference: this.isNativePayment ? this.stdPaymentReference : ZERO_BYTES_32,
                     transactionStatus: this.successStatus,
                     isFull: true,
                 },
@@ -671,7 +671,7 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
     }
 
     public paymentNonexistenceSummary(): PaymentNonexistenceSummaryResponse {
-        if (this.type === "Payment" && this.isNativePayment) {
+        if (this.isNativePayment) {
             // Is native transfer
             // Successful transaction of type payment always only one source and one receiving address
             if (this.successStatus === TransactionSuccessStatus.SUCCESS && this.receivedAmounts.length !== 1) {
