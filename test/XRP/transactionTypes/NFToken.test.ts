@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash } from "../../../src";
+import { BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash, retry } from "../../../src";
 import { AddressAmountEqual, getTestFile } from "../../testUtils";
 
 const XRPMccConnection = {
@@ -29,7 +29,7 @@ describe(`NFTokens types (${getTestFile(__filename)})`, function () {
         const minter = "rpAETGuhJW5ZYfg3PdsCTELv4ho147AoE9";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {

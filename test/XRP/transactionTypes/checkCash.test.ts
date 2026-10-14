@@ -1,5 +1,12 @@
 import { expect } from "chai";
-import { AddressAmount, BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash } from "../../../src";
+import {
+    AddressAmount,
+    BalanceDecreasingSummaryStatus,
+    MCC,
+    XrpTransaction,
+    standardAddressHash,
+    retry,
+} from "../../../src";
 import { AddressAmountEqual, getTestFile } from "../../testUtils";
 
 const XRPMccConnection = {
@@ -18,8 +25,8 @@ describe(`CheckCash type (${getTestFile(__filename)})`, function () {
     describe("CheckCash happy path", function () {
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "67B71B13601CDA5402920691841AC27A156463678E106FABD45357175F9FF406"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("67B71B13601CDA5402920691841AC27A156463678E106FABD45357175F9FF406")
             );
         });
 

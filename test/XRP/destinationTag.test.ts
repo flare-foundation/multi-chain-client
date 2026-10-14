@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { XrpTransaction } from "../../src/base-objects/transactions/XrpTransaction";
-import { MCC } from "../../src/index";
+import { MCC, retry } from "../../src/index";
 import { getTestFile } from "../testUtils";
 
 const XRPMccConnection = {
@@ -30,7 +30,7 @@ describe(`destinationTag fixture tests (${getTestFile(__filename)})`, () => {
 
             before(async () => {
                 const client = new MCC.XRP(XRPMccConnection);
-                transaction = await client.getTransaction(txid);
+                transaction = await retry("XRP.getTransaction", () => client.getTransaction(txid));
             });
 
             it("should return expected destinationTag", () => {

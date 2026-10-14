@@ -16,3 +16,10 @@ include:
   - component: gitlab.com/flarenetwork/ci-components-private/lint-pnpm@2
   - component: gitlab.com/flarenetwork/ci-components-private/test-pnpm@2
   - component: gitlab.com/flarenetwork/ci-components-private/lint-shell@2
+
+# The test job from test-pnpm runs every chain test against live public nodes.
+# Rerun it once when a node answers tooBusy or times out.
+test:
+  retry:
+    max: 1
+    when: script_failure

@@ -1,5 +1,12 @@
 import { expect } from "chai";
-import { AddressAmount, BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash } from "../../../src";
+import {
+    AddressAmount,
+    BalanceDecreasingSummaryStatus,
+    MCC,
+    XrpTransaction,
+    standardAddressHash,
+    retry,
+} from "../../../src";
 import { AddressAmountEqual, getTestFile, singleAddressAmountEqual } from "../../testUtils";
 
 const XRPMccConnection = {
@@ -27,7 +34,7 @@ describe(`PaymentChannel types (${getTestFile(__filename)})`, function () {
         const addressRec = "ra5nK24KXen9AHvsdFTKHSANinZseWnPcX";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -81,7 +88,7 @@ describe(`PaymentChannel types (${getTestFile(__filename)})`, function () {
         const addressPay = "rJnQrhRTXutuSwtrwxYiTkHn4Dtp8sF2LM";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -118,7 +125,7 @@ describe(`PaymentChannel types (${getTestFile(__filename)})`, function () {
         const addressRec = "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", function () {

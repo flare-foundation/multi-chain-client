@@ -9,6 +9,7 @@ import {
     TransactionSuccessStatus,
     XrpTransaction,
     standardAddressHash,
+    retry,
 } from "../../../src";
 import { AddressAmountEqual, getTestFile } from "../../testUtils";
 
@@ -28,8 +29,8 @@ describe(`Payment transaction type (${getTestFile(__filename)})`, function () {
     describe("Payment Transaction Token", function () {
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "7BF105CFE4EFE78ADB63FE4E03A851440551FE189FD4B51CAAD9279C9F534F0E"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("7BF105CFE4EFE78ADB63FE4E03A851440551FE189FD4B51CAAD9279C9F534F0E")
             );
         });
 
@@ -107,8 +108,8 @@ describe(`Payment transaction type (${getTestFile(__filename)})`, function () {
     describe("Payment Founding address example", function () {
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "0E8C600BB375A62708E662F6B7D1F096CA364793F655A8DBB358F8D723A59AB7"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("0E8C600BB375A62708E662F6B7D1F096CA364793F655A8DBB358F8D723A59AB7")
             );
             //  console.dir(transaction, { depth: null });
         });
@@ -168,8 +169,8 @@ describe(`Payment transaction type (${getTestFile(__filename)})`, function () {
     describe("Payment Transaction Native", function () {
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "160426BB861B2E1AD7A4214EE12B41A3C9C4EEBCC15B4D8A5C41E9405E288CDB"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("160426BB861B2E1AD7A4214EE12B41A3C9C4EEBCC15B4D8A5C41E9405E288CDB")
             );
         });
 
@@ -250,7 +251,7 @@ describe(`Payment transaction type (${getTestFile(__filename)})`, function () {
         let transaction: XrpTransaction;
         const txId = "ABCB6A1F027446C2A0711055978455FE272D69D945A3244D2DC76D16346F60BF";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("Should get type", function () {
@@ -331,7 +332,7 @@ describe(`Payment transaction type (${getTestFile(__filename)})`, function () {
         let transaction: XrpTransaction;
         const txId = "0CA39DB06360BFAA73AF46C363EFB7770A1A5B5E9CDDE94BFB5F2C7F014F26DC";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("Should get type", function () {

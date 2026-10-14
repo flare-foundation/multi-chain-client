@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { AddressAmount, MCC, TransactionSuccessStatus, XrpNodeStatus, XrpTransaction } from "../../src";
+import { AddressAmount, MCC, TransactionSuccessStatus, XrpNodeStatus, XrpTransaction, retry } from "../../src";
 import { AddressAmountEqual } from "../testUtils";
 
 const XRPMccConnection = {
@@ -18,8 +18,8 @@ describe("Xrp bottom block ", function () {
 
     before(async function () {
         MccClient = new MCC.XRP(XRPMccConnection);
-        transaction = await MccClient.getTransaction(
-            "B918C0796F0C31CD0B201A775C47FDFC479C1CAF48AC152BA9264062034BFBD5"
+        transaction = await retry("XRP.getTransaction", () =>
+            MccClient.getTransaction("B918C0796F0C31CD0B201A775C47FDFC479C1CAF48AC152BA9264062034BFBD5")
         );
     });
 

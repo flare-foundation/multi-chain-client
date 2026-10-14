@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash } from "../../../src";
+import { BalanceDecreasingSummaryStatus, MCC, XrpTransaction, standardAddressHash, retry } from "../../../src";
 import { AddressAmountEqual, getTestFile } from "../../testUtils";
 
 const XRPMccConnection = {
@@ -18,8 +18,8 @@ describe(`Account delete type (${getTestFile(__filename)})`, function () {
     describe("Account delete happy path", function () {
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "1AF19BF9717DA0B05A3BFC5007873E7743BA54C0311CCCCC60776AAEAC5C4635"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("1AF19BF9717DA0B05A3BFC5007873E7743BA54C0311CCCCC60776AAEAC5C4635")
             );
             //  console.dir(transaction.data, { depth: null });
         });

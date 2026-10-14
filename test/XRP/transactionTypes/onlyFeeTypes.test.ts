@@ -62,8 +62,8 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         // TODO: Find example where account delete transfers both native XRP and an issued token (Asset)
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "D3328000315C6DCEC1426E4E549288E3672752385D86A40D56856DBD10382953"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("D3328000315C6DCEC1426E4E549288E3672752385D86A40D56856DBD10382953")
             );
         });
 
@@ -89,8 +89,8 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         // TODO: Find example where account delete transfers both native XRP and an issued token (Asset)
         let transaction: XrpTransaction;
         before(async function () {
-            transaction = await MccClient.getTransaction(
-                "4E0AA11CBDD1760DE95B68DF2ABBE75C9698CEB548BEA9789053FCB3EBD444FB"
+            transaction = await retry("XRP.getTransaction", () =>
+                MccClient.getTransaction("4E0AA11CBDD1760DE95B68DF2ABBE75C9698CEB548BEA9789053FCB3EBD444FB")
             );
         });
 
@@ -119,7 +119,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const fee = "10";
 
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -148,7 +148,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "7B9EFDFDC801C58F2B61B89AA2751634F49CE2A93923671FF0F4F099C7EE17FF";
         const fee = "12";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -177,7 +177,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "9FF6366C19F762AE3479DC01390CDE17F1055EFF0C52A28B8ACF0CC11AEF0CC5";
         const fee = "15";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -206,7 +206,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "780C44B2EDFF8FC4152B3F7E98D4C435C13DF9BB5498E4BB2D019FCC7EF45BC6";
         const fee = "20";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -235,7 +235,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "B42C7A0C9C3061463C619999942D0F25E4AE5FB051EA0D7A4EE1A924DB6DFEE8";
         const fee = "12";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -264,7 +264,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "E7697D162A606FCC138C5732BF0D2A4AED49386DC59235FC3E218650AAC19744";
         const fee = "12";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -293,7 +293,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "6AA6F6EAAAB56E65F7F738A9A2A8A7525439D65BA990E9BA08F6F4B1C2D349B4";
         const fee = "10";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -322,7 +322,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "09A9C86BF20695735AB03620EB1C32606635AC3DA0B70282F37C674FC889EFE7";
         const fee = "15";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -351,7 +351,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "738AEF36B48CA4A2D85C2B74910DC34DDBBCA4C83643F2DB84A58785ED5AD3E3";
         const fee = "50000";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
@@ -380,7 +380,7 @@ describe(`Type where no xrp or assets are transferred, ${getTestFile(__filename)
         const txId = "8566673ECD0A9731C516906E5D2F47129C5C13713602140733831A56CEAE1A05";
         const fee = "20";
         before(async function () {
-            transaction = await MccClient.getTransaction(txId);
+            transaction = await retry("XRP.getTransaction", () => MccClient.getTransaction(txId));
         });
 
         it("should correctly parse sourceAddresses", async function () {
