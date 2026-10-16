@@ -13,6 +13,15 @@ and this project adheres to
 ### Added
 
 
+# \[[v4.5.1](https://www.npmjs.com/package/@flarenetwork/mcc/v/4.5.1)\] - 2026-10-15
+
+### Fixed
+
+* XRP `balanceDecreasingSummary` determines the payment reference with the same
+  `isNativePayment` check that `paymentSummary` and `paymentNonexistenceSummary`
+  use, so the three summaries treat a `Payment` the same way.
+
+
 # \[[v4.5.0](https://www.npmjs.com/package/@flarenetwork/mcc/v/4.5.0)\] - 2026-06-01
 
 ### Added
