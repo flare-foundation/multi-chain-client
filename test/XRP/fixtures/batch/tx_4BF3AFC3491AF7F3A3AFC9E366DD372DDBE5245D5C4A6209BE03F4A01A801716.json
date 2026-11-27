@@ -1,0 +1,66 @@
+{
+    "result": {
+        "Account": "rKnHMwqFijPxUbEvFHLcM5dCpKEpDmv3kU",
+        "Amount": "4000000",
+        "DeliverMax": "4000000",
+        "Destination": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+        "DestinationTag": 701,
+        "Fee": "0",
+        "Flags": 1073741824,
+        "Sequence": 32964,
+        "SigningPubKey": "",
+        "TransactionType": "Payment",
+        "ctid": "C00080D800160001",
+        "date": 849078801,
+        "hash": "4BF3AFC3491AF7F3A3AFC9E366DD372DDBE5245D5C4A6209BE03F4A01A801716",
+        "inLedger": 32984,
+        "ledger_index": 32984,
+        "meta": {
+            "AffectedNodes": [
+                {
+                    "ModifiedNode": {
+                        "FinalFields": {
+                            "Account": "rKnHMwqFijPxUbEvFHLcM5dCpKEpDmv3kU",
+                            "Balance": "105000000",
+                            "Flags": 0,
+                            "OwnerCount": 0,
+                            "Sequence": 32965
+                        },
+                        "LedgerEntryType": "AccountRoot",
+                        "LedgerIndex": "931B1F016918E038FCF0F97E7CDD7843F18C2974C8E4C5C7C472DE1D09C83840",
+                        "PreviousFields": {
+                            "Balance": "109000000",
+                            "Sequence": 32964
+                        },
+                        "PreviousTxnID": "59F7F1589FCFDC6C26005BEBEF76CD2682AF283E95053A8D927F8E3D7A3DCF02",
+                        "PreviousTxnLgrSeq": 32978
+                    }
+                },
+                {
+                    "ModifiedNode": {
+                        "FinalFields": {
+                            "Account": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+                            "Balance": "85999760",
+                            "Flags": 0,
+                            "OwnerCount": 0,
+                            "Sequence": 32975
+                        },
+                        "LedgerEntryType": "AccountRoot",
+                        "LedgerIndex": "9D0A4B3181F0B7184348B4C98CE26A6EC85850C731F6B385C907C98E46A8FF1A",
+                        "PreviousFields": {
+                            "Balance": "81999760"
+                        },
+                        "PreviousTxnID": "871FA74BAA2A2D7877E07E4924023748754EC9FD1D05F5AB1A897E679260BDF9",
+                        "PreviousTxnLgrSeq": 32981
+                    }
+                }
+            ],
+            "ParentBatchID": "FF9739487156CCFA3DADC4A7641135C6E28CD1A3DD59A452124F74D7D1E3098E",
+            "TransactionIndex": 22,
+            "TransactionResult": "tesSUCCESS",
+            "delivered_amount": "4000000"
+        },
+        "status": "success",
+        "validated": true
+    }
+}

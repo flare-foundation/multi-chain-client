@@ -1,0 +1,72 @@
+{
+    "result": {
+        "Account": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+        "Fee": "48",
+        "Flags": 262144,
+        "LastLedgerSequence": 32993,
+        "RawTransactions": [
+            {
+                "RawTransaction": {
+                    "Account": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+                    "Amount": "2000000",
+                    "Destination": "rDPC5VgtrATGVgeeNyLie7w58PaP7QfBLi",
+                    "DestinationTag": 301,
+                    "Fee": "0",
+                    "Flags": 1073741824,
+                    "Sequence": 32967,
+                    "SigningPubKey": "",
+                    "TransactionType": "Payment"
+                }
+            },
+            {
+                "RawTransaction": {
+                    "Account": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+                    "Amount": "3000000",
+                    "Destination": "rKnHMwqFijPxUbEvFHLcM5dCpKEpDmv3kU",
+                    "DestinationTag": 302,
+                    "Fee": "0",
+                    "Flags": 1073741824,
+                    "Sequence": 32968,
+                    "SigningPubKey": "",
+                    "TransactionType": "Payment"
+                }
+            }
+        ],
+        "Sequence": 32966,
+        "SigningPubKey": "ED6D10C2D2012ACB77746F0F375172C7EACA209369D299FC5F028798463B859831",
+        "TransactionType": "Batch",
+        "TxnSignature": "44ED55E833549EF658946399A0AB5C456AD48EF6A63D765EBA76C30FEBA65B62AC773E9C614707898C7875048F08C94A804F08CBF8D0B32988C7AB16AB79360D",
+        "ctid": "C00080CF00050001",
+        "date": 849078770,
+        "hash": "278F422B52C4CFDB55FCECA7A236CBBC05033FDE3845A732417F29B4D52257A4",
+        "inLedger": 32975,
+        "ledger_index": 32975,
+        "meta": {
+            "AffectedNodes": [
+                {
+                    "ModifiedNode": {
+                        "FinalFields": {
+                            "Account": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+                            "Balance": "92999856",
+                            "Flags": 0,
+                            "OwnerCount": 0,
+                            "Sequence": 32967
+                        },
+                        "LedgerEntryType": "AccountRoot",
+                        "LedgerIndex": "9D0A4B3181F0B7184348B4C98CE26A6EC85850C731F6B385C907C98E46A8FF1A",
+                        "PreviousFields": {
+                            "Balance": "92999904",
+                            "Sequence": 32966
+                        },
+                        "PreviousTxnID": "BB5A98F225D0D28E6236B981FC7AFCA73614FFE85FCB802E033BB4A3BE2F88C3",
+                        "PreviousTxnLgrSeq": 32972
+                    }
+                }
+            ],
+            "TransactionIndex": 5,
+            "TransactionResult": "tesSUCCESS"
+        },
+        "status": "success",
+        "validated": true
+    }
+}

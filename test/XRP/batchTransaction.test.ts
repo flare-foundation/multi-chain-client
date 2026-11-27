@@ -1,37 +1,54 @@
 // pnpm test test/XRP/batchTransaction.test.ts
 
 import { expect } from "chai";
+import * as fs from "fs";
+import * as path from "path";
 import {
     BalanceDecreasingSummaryStatus,
-    MCC,
     PaymentNonexistenceSummaryStatus,
     PaymentSummaryStatus,
     TransactionSuccessStatus,
+    XrpBlock,
+    XrpFullBlock,
     XrpTransaction,
     ZERO_BYTES_32,
     standardAddressHash,
 } from "../../src";
 import { AddressAmountEqual, getTestFile, singleAddressAmountEqual } from "../testUtils";
 
-const XRPDevnetConnection = {
-    url: process.env.XRP_URL_DEVNET || "https://s.devnet.rippletest.net:51234/",
-    username: process.env.XRP_USERNAME_DEVNET || "",
-    password: process.env.XRP_PASSWORD_DEVNET || "",
+/**
+ * The batches were submitted on XRPL testnet (ledgers 32970-32986, before the
+ * next periodic reset). Test networks get wiped, so every `tx` and `ledger` RPC
+ * response the tests need is stored under `fixtures/batch/` exactly as rippled
+ * returned it (API v1, the same request shape `XrpRpcImplementation` sends), and
+ * `client` below serves them instead of a live node.
+ */
+const FIXTURES = path.join(__dirname, "fixtures", "batch");
+
+function readFixture<T>(file: string): T {
+    return JSON.parse(fs.readFileSync(path.join(FIXTURES, file), "utf8")) as T;
+}
+
+const client = {
+    getTransaction: async (txid: string) => Promise.resolve(new XrpTransaction(readFixture(`tx_${txid}.json`))),
+    getBlock: async (ledger: number) => Promise.resolve(new XrpBlock(readFixture(`ledger_${ledger}.json`))),
+    getFullBlock: async (ledger: number) =>
+        Promise.resolve(new XrpFullBlock(readFixture(`ledger_${ledger}_full.json`))),
 };
 
-// Accounts used by the devnet batches.
-const A = "rBLStaGbTMBm6nNfp7R1QRxdgGkMXGdiZw";
-const B = "rJ9vkAERpq3dB3jxjB3vewtuCPtYZZJErA";
-const C = "rUG9Rfgj6Gb8fCDzYQvbb5LTxC9U1g91y5";
-const D = "r3B1phsymTyFNudcmxRHYxdMn3R2pF1fW4";
-const THIRD_PARTY = "rLuigs7kJfBbtWze8NTU8pbo7PmDHa6shp";
+// Accounts used by the testnet batches.
+const A = "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL";
+const B = "rDPC5VgtrATGVgeeNyLie7w58PaP7QfBLi";
+const C = "rKnHMwqFijPxUbEvFHLcM5dCpKEpDmv3kU";
+const D = "r9acjbk8aKEp9Xxz8nf6P2NWzCAGuQGrwo";
+const THIRD_PARTY = "rh6NNEWxJ2NpA2v3925b6MqoW5WMDHQb5b";
 
 const ROOT: Record<string, string> = {
-    [A]: "0xaf818df87015f50ec938284c49f9783dd9bbf9980490598666dce02ac8d1520a",
-    [B]: "0x74a820dbd26c86ba5b0dd9212f261cbc6c4d9f9fa19142fe875339283285ffe2",
-    [C]: "0xb9179061721e913cb40ec7818373814723bbe06baf09d6b3de2bbffaccd22b0f",
-    [D]: "0x27c6fb104428e36679e5d9740fde89fe5de5ca7384518c5590f237f9d3d216eb",
-    [THIRD_PARTY]: "0xaeb11c25f5f1ba758950781a21b5dfd6d4b1f393f2d33144960a643019072c21",
+    [A]: "0x2b839690b3092d1901ffef70043b9e73b436a7e9cc29517a6fc2c078e8c3b831",
+    [B]: "0xb8ed87d1716828f39fb5e0b4042f9b4abdc0f3950f3da5bcbc7f83584031a7a8",
+    [C]: "0x3d286eae7731cb5bb9be8146c436c6de187a46feb360134e15b1e5853e9e8ba7",
+    [D]: "0x9ecbbb78bf6dd7b45257c727368d302e13429ab3f003f903e921cdf58653f4de",
+    [THIRD_PARTY]: "0x2184cd435a5b3761d202bab41cc536b79c3cbcb928dde08cbb2a60bd6f7de750",
 };
 
 // Batch mode flags (XLS-56). Exactly one is set on the outer transaction.
@@ -84,33 +101,33 @@ interface BatchCase {
 }
 
 // The one inner transaction that is not a Payment: the AccountSet from batch 5.
-const ACCOUNT_SET_TXID = "1BDC5EBBD05385B163EEFCF0715B9852DC674F5FA52A161D8006ACD4A299D9F5";
+const ACCOUNT_SET_TXID = "871FA74BAA2A2D7877E07E4924023748754EC9FD1D05F5AB1A897E679260BDF9";
 
 const BATCHES: BatchCase[] = [
     {
         label: "1. Single-account AllOrNothing",
         mode: "AllOrNothing",
         modeFlag: tfAllOrNothing,
-        outerTxid: "D7B4D4595920816F9D3768245D01F640FEEA745168387C2AEFA10D25440A8736",
+        outerTxid: "21DBB4934CEA3C564750A02E8F93A6ABA3C6C3A863404A89F540CAD549D25384",
         submitter: A,
-        outerFee: BigInt(4),
-        blockTimestamp: 1789456882,
-        ledger: 5326246,
+        outerFee: BigInt(48),
+        blockTimestamp: 1795763550,
+        ledger: 32970,
         innerTypes: ["Payment", "Payment"],
         balanceDecreasingTxids: [
             // The outer Batch moves nothing but the fee its submitter paid.
             {
-                txid: "D7B4D4595920816F9D3768245D01F640FEEA745168387C2AEFA10D25440A8736",
+                txid: "21DBB4934CEA3C564750A02E8F93A6ABA3C6C3A863404A89F540CAD549D25384",
                 spender: A,
-                spentAmount: BigInt(4),
+                spentAmount: BigInt(48),
             },
             {
-                txid: "43F2A0759D81485A3D239A3BC3758CA1A7D159F60EC1E7D8E0BF8701FEB84C04",
+                txid: "223C01D8150AEB0A492C1DB9488226E490733BEDBFEE369C4BE61A47F94A14D8",
                 spender: A,
                 spentAmount: BigInt(2000000),
             },
             {
-                txid: "31A1080810B2641AB6143B5517C97C49601668D4E7937F26757E4C6C763F8B58",
+                txid: "BC8FD23298C152FF20EC9C21CF7FB79714FDB86503DA2AF69FDB38A58C54E5E3",
                 spender: A,
                 spentAmount: BigInt(3000000),
             },
@@ -118,7 +135,7 @@ const BATCHES: BatchCase[] = [
         innerPayments: [
             {
                 label: "inner0",
-                txid: "43F2A0759D81485A3D239A3BC3758CA1A7D159F60EC1E7D8E0BF8701FEB84C04",
+                txid: "223C01D8150AEB0A492C1DB9488226E490733BEDBFEE369C4BE61A47F94A14D8",
                 sender: A,
                 receiver: B,
                 amount: BigInt(2000000),
@@ -126,7 +143,7 @@ const BATCHES: BatchCase[] = [
             },
             {
                 label: "inner1",
-                txid: "31A1080810B2641AB6143B5517C97C49601668D4E7937F26757E4C6C763F8B58",
+                txid: "BC8FD23298C152FF20EC9C21CF7FB79714FDB86503DA2AF69FDB38A58C54E5E3",
                 sender: A,
                 receiver: C,
                 amount: BigInt(3000000),
@@ -138,23 +155,23 @@ const BATCHES: BatchCase[] = [
         label: "2. Single-account OnlyOne",
         mode: "OnlyOne",
         modeFlag: tfOnlyOne,
-        outerTxid: "B97878F322FEF40DAE24E04794432C2361D2CF94B5CDB0773ED597DDD91F975C",
+        outerTxid: "9DB735A964A6B774ACC16B30E36580EAF12E4A4D66EC2A2B0F0F8D46FA7B39EB",
         submitter: A,
-        outerFee: BigInt(4),
-        blockTimestamp: 1789456891,
-        ledger: 5326248,
+        outerFee: BigInt(48),
+        blockTimestamp: 1795763560,
+        ledger: 32972,
         // Two inner transactions were submitted; OnlyOne applies the first that
         // succeeds, so only inner0 exists as a ledger entry.
         innerTypes: ["Payment", "Payment"],
         balanceDecreasingTxids: [
             // The outer Batch moves nothing but the fee its submitter paid.
             {
-                txid: "B97878F322FEF40DAE24E04794432C2361D2CF94B5CDB0773ED597DDD91F975C",
+                txid: "9DB735A964A6B774ACC16B30E36580EAF12E4A4D66EC2A2B0F0F8D46FA7B39EB",
                 spender: A,
-                spentAmount: BigInt(4),
+                spentAmount: BigInt(48),
             },
             {
-                txid: "0694A236B71BDFA1201E76A45C653C0AACC1480F7BD9B1FB541BAD4413C9C2D4",
+                txid: "BB5A98F225D0D28E6236B981FC7AFCA73614FFE85FCB802E033BB4A3BE2F88C3",
                 spender: A,
                 spentAmount: BigInt(2000000),
             },
@@ -162,7 +179,7 @@ const BATCHES: BatchCase[] = [
         innerPayments: [
             {
                 label: "inner0 (the only one applied)",
-                txid: "0694A236B71BDFA1201E76A45C653C0AACC1480F7BD9B1FB541BAD4413C9C2D4",
+                txid: "BB5A98F225D0D28E6236B981FC7AFCA73614FFE85FCB802E033BB4A3BE2F88C3",
                 sender: A,
                 receiver: B,
                 amount: BigInt(2000000),
@@ -174,26 +191,26 @@ const BATCHES: BatchCase[] = [
         label: "3. Single-account UntilFailure",
         mode: "UntilFailure",
         modeFlag: tfUntilFailure,
-        outerTxid: "BCDAE9856B7C88F7DC4D2EFCE00E05159D2AD9126ED4E0B1902F3969787FAE49",
+        outerTxid: "278F422B52C4CFDB55FCECA7A236CBBC05033FDE3845A732417F29B4D52257A4",
         submitter: A,
-        outerFee: BigInt(4),
-        blockTimestamp: 1789456900,
-        ledger: 5326250,
+        outerFee: BigInt(48),
+        blockTimestamp: 1795763570,
+        ledger: 32975,
         innerTypes: ["Payment", "Payment"],
         balanceDecreasingTxids: [
             // The outer Batch moves nothing but the fee its submitter paid.
             {
-                txid: "BCDAE9856B7C88F7DC4D2EFCE00E05159D2AD9126ED4E0B1902F3969787FAE49",
+                txid: "278F422B52C4CFDB55FCECA7A236CBBC05033FDE3845A732417F29B4D52257A4",
                 spender: A,
-                spentAmount: BigInt(4),
+                spentAmount: BigInt(48),
             },
             {
-                txid: "C1137C66F19C5F392C54CEECBF1FACF5F2C9461E00BBE2EC3D43FE9D865A55F2",
+                txid: "CD576ABB209FD2948B5FD1A0DAE510C5D8E88F37789EB34F7F8C5FCC64BB6E25",
                 spender: A,
                 spentAmount: BigInt(2000000),
             },
             {
-                txid: "B795749197112C66991F788715CD3971E96D74EE6BA04AAC2CBEEBA96B82DC55",
+                txid: "1BA2CB14C12711866C8B4CF1690F7478DD73EC301762C9EE3F002434EC14BD19",
                 spender: A,
                 spentAmount: BigInt(3000000),
             },
@@ -201,7 +218,7 @@ const BATCHES: BatchCase[] = [
         innerPayments: [
             {
                 label: "inner0",
-                txid: "C1137C66F19C5F392C54CEECBF1FACF5F2C9461E00BBE2EC3D43FE9D865A55F2",
+                txid: "CD576ABB209FD2948B5FD1A0DAE510C5D8E88F37789EB34F7F8C5FCC64BB6E25",
                 sender: A,
                 receiver: B,
                 amount: BigInt(2000000),
@@ -209,7 +226,7 @@ const BATCHES: BatchCase[] = [
             },
             {
                 label: "inner1",
-                txid: "B795749197112C66991F788715CD3971E96D74EE6BA04AAC2CBEEBA96B82DC55",
+                txid: "1BA2CB14C12711866C8B4CF1690F7478DD73EC301762C9EE3F002434EC14BD19",
                 sender: A,
                 receiver: C,
                 amount: BigInt(3000000),
@@ -221,26 +238,26 @@ const BATCHES: BatchCase[] = [
         label: "4. Single-account Independent",
         mode: "Independent",
         modeFlag: tfIndependent,
-        outerTxid: "38D80D2DF582D4B0A07202259E9F8F74EC9B677B5E559612B0093E3C5E595446",
+        outerTxid: "D80D6E980EFC1C8CFAE026D72B8F23E92E8657BABC680AA493941D6FB64970DE",
         submitter: A,
-        outerFee: BigInt(4),
-        blockTimestamp: 1789456902,
-        ledger: 5326252,
+        outerFee: BigInt(48),
+        blockTimestamp: 1795763580,
+        ledger: 32978,
         innerTypes: ["Payment", "Payment"],
         balanceDecreasingTxids: [
             // The outer Batch moves nothing but the fee its submitter paid.
             {
-                txid: "38D80D2DF582D4B0A07202259E9F8F74EC9B677B5E559612B0093E3C5E595446",
+                txid: "D80D6E980EFC1C8CFAE026D72B8F23E92E8657BABC680AA493941D6FB64970DE",
                 spender: A,
-                spentAmount: BigInt(4),
+                spentAmount: BigInt(48),
             },
             {
-                txid: "59A834653A65769657E07789ABCBB062DAE0DF3EE8BCD833B431936337738577",
+                txid: "6F81944544195B45BB95B4694F86530B7457E444FC42668DC97619E78C804595",
                 spender: A,
                 spentAmount: BigInt(2000000),
             },
             {
-                txid: "20B630F251E6552AE070D1C73988C64FF55ED7C01E2DAA15B5A99F2A9EE81B91",
+                txid: "59F7F1589FCFDC6C26005BEBEF76CD2682AF283E95053A8D927F8E3D7A3DCF02",
                 spender: A,
                 spentAmount: BigInt(3000000),
             },
@@ -248,7 +265,7 @@ const BATCHES: BatchCase[] = [
         innerPayments: [
             {
                 label: "inner0",
-                txid: "59A834653A65769657E07789ABCBB062DAE0DF3EE8BCD833B431936337738577",
+                txid: "6F81944544195B45BB95B4694F86530B7457E444FC42668DC97619E78C804595",
                 sender: A,
                 receiver: B,
                 amount: BigInt(2000000),
@@ -256,7 +273,7 @@ const BATCHES: BatchCase[] = [
             },
             {
                 label: "inner1",
-                txid: "20B630F251E6552AE070D1C73988C64FF55ED7C01E2DAA15B5A99F2A9EE81B91",
+                txid: "59F7F1589FCFDC6C26005BEBEF76CD2682AF283E95053A8D927F8E3D7A3DCF02",
                 sender: A,
                 receiver: C,
                 amount: BigInt(3000000),
@@ -268,21 +285,21 @@ const BATCHES: BatchCase[] = [
         label: "5. Mixed inner types (Payment + AccountSet)",
         mode: "Independent",
         modeFlag: tfIndependent,
-        outerTxid: "63A3F4AAD8F9FF8B3B6FFDAB67163B5EE6005982BA53A2353414C90993B41E84",
+        outerTxid: "3345AB6BFC06250964675FD6469839D786BE865558640F925358AC10198B5F54",
         submitter: A,
-        outerFee: BigInt(4),
-        blockTimestamp: 1789456911,
-        ledger: 5326254,
+        outerFee: BigInt(48),
+        blockTimestamp: 1795763590,
+        ledger: 32981,
         innerTypes: ["Payment", "AccountSet"],
         balanceDecreasingTxids: [
             // The outer Batch moves nothing but the fee its submitter paid.
             {
-                txid: "63A3F4AAD8F9FF8B3B6FFDAB67163B5EE6005982BA53A2353414C90993B41E84",
+                txid: "3345AB6BFC06250964675FD6469839D786BE865558640F925358AC10198B5F54",
                 spender: A,
-                spentAmount: BigInt(4),
+                spentAmount: BigInt(48),
             },
             {
-                txid: "6D81FDD66F4BAAC0CE3335FD884EAF9CF86FEFC1150B417DA8D98448210E5FFB",
+                txid: "23928C9FE2DA90019F8EE965B701BF2EE6E3F3670C69F484299CA8D5AC3E6341",
                 spender: A,
                 spentAmount: BigInt(1000000),
             },
@@ -295,7 +312,7 @@ const BATCHES: BatchCase[] = [
         innerPayments: [
             {
                 label: "inner0 (Payment)",
-                txid: "6D81FDD66F4BAAC0CE3335FD884EAF9CF86FEFC1150B417DA8D98448210E5FFB",
+                txid: "23928C9FE2DA90019F8EE965B701BF2EE6E3F3670C69F484299CA8D5AC3E6341",
                 sender: A,
                 receiver: B,
                 amount: BigInt(1000000),
@@ -307,26 +324,26 @@ const BATCHES: BatchCase[] = [
         label: "6. Multi-account AllOrNothing (C and D each pay A)",
         mode: "AllOrNothing",
         modeFlag: tfAllOrNothing,
-        outerTxid: "388A00146DC1051974357FDE73B6205B9F6EAC536D5FAA955EF56A070AC5997B",
+        outerTxid: "FF9739487156CCFA3DADC4A7641135C6E28CD1A3DD59A452124F74D7D1E3098E",
         submitter: THIRD_PARTY,
-        outerFee: BigInt(6),
-        blockTimestamp: 1789456921,
-        ledger: 5326258,
+        outerFee: BigInt(72),
+        blockTimestamp: 1795763601,
+        ledger: 32984,
         innerTypes: ["Payment", "Payment"],
         balanceDecreasingTxids: [
             // The outer Batch moves nothing but the fee its submitter paid.
             {
-                txid: "388A00146DC1051974357FDE73B6205B9F6EAC536D5FAA955EF56A070AC5997B",
+                txid: "FF9739487156CCFA3DADC4A7641135C6E28CD1A3DD59A452124F74D7D1E3098E",
                 spender: THIRD_PARTY,
-                spentAmount: BigInt(6),
+                spentAmount: BigInt(72),
             },
             {
-                txid: "540FB81B30368905056D0E67D32B98F1DF64B0BA2FCB6429214A8F5F369CBBE3",
+                txid: "4BF3AFC3491AF7F3A3AFC9E366DD372DDBE5245D5C4A6209BE03F4A01A801716",
                 spender: C,
                 spentAmount: BigInt(4000000),
             },
             {
-                txid: "E6B064CA42773CF9407D4D8BAB92F2FA4C76FE610D5A1E20E48888755142559F",
+                txid: "226AB966A23C42D1459E9355FB10BD7A4C00C87813644446F62452FBDF50E0B7",
                 spender: D,
                 spentAmount: BigInt(6000000),
             },
@@ -334,7 +351,7 @@ const BATCHES: BatchCase[] = [
         innerPayments: [
             {
                 label: "inner from C",
-                txid: "540FB81B30368905056D0E67D32B98F1DF64B0BA2FCB6429214A8F5F369CBBE3",
+                txid: "4BF3AFC3491AF7F3A3AFC9E366DD372DDBE5245D5C4A6209BE03F4A01A801716",
                 sender: C,
                 receiver: A,
                 amount: BigInt(4000000),
@@ -342,7 +359,7 @@ const BATCHES: BatchCase[] = [
             },
             {
                 label: "inner from D",
-                txid: "E6B064CA42773CF9407D4D8BAB92F2FA4C76FE610D5A1E20E48888755142559F",
+                txid: "226AB966A23C42D1459E9355FB10BD7A4C00C87813644446F62452FBDF50E0B7",
                 sender: D,
                 receiver: A,
                 amount: BigInt(6000000),
@@ -354,26 +371,26 @@ const BATCHES: BatchCase[] = [
         label: "7. Multi-account Independent (B and D each pay A)",
         mode: "Independent",
         modeFlag: tfIndependent,
-        outerTxid: "4F474EF77A8E1CF5221525A2C3BDDDA82C40D479D55EE68BFEAFD6DDF947DA67",
+        outerTxid: "7935E0DD87DBA1C8B068827CAA14D14214048E903F8CC78F8FD1894BAC62E284",
         submitter: THIRD_PARTY,
-        outerFee: BigInt(6),
-        blockTimestamp: 1789456930,
-        ledger: 5326260,
+        outerFee: BigInt(72),
+        blockTimestamp: 1795763610,
+        ledger: 32986,
         innerTypes: ["Payment", "Payment"],
         balanceDecreasingTxids: [
             // The outer Batch moves nothing but the fee its submitter paid.
             {
-                txid: "4F474EF77A8E1CF5221525A2C3BDDDA82C40D479D55EE68BFEAFD6DDF947DA67",
+                txid: "7935E0DD87DBA1C8B068827CAA14D14214048E903F8CC78F8FD1894BAC62E284",
                 spender: THIRD_PARTY,
-                spentAmount: BigInt(6),
+                spentAmount: BigInt(72),
             },
             {
-                txid: "9FF58D110811160EC9D2BC90FEAE4534F29B5F67F738031213348CF95E046AD2",
+                txid: "4AF63A19F7E26D83FFBECBA91B6E0E7228C1B07ECFB88E16928CBE7C9F2D9AB0",
                 spender: B,
                 spentAmount: BigInt(3000000),
             },
             {
-                txid: "4504C30BB3FBFAA9AC4520326E84CA43D267157D8B625CA6EA58C7789CF68FF4",
+                txid: "98DD6322E6D3540FDDC6A3FBEF79A0B819B9918EBAEC7A0F4DB0CE443323FC29",
                 spender: D,
                 spentAmount: BigInt(3000000),
             },
@@ -381,7 +398,7 @@ const BATCHES: BatchCase[] = [
         innerPayments: [
             {
                 label: "inner from B",
-                txid: "9FF58D110811160EC9D2BC90FEAE4534F29B5F67F738031213348CF95E046AD2",
+                txid: "4AF63A19F7E26D83FFBECBA91B6E0E7228C1B07ECFB88E16928CBE7C9F2D9AB0",
                 sender: B,
                 receiver: A,
                 amount: BigInt(3000000),
@@ -389,7 +406,7 @@ const BATCHES: BatchCase[] = [
             },
             {
                 label: "inner from D",
-                txid: "4504C30BB3FBFAA9AC4520326E84CA43D267157D8B625CA6EA58C7789CF68FF4",
+                txid: "98DD6322E6D3540FDDC6A3FBEF79A0B819B9918EBAEC7A0F4DB0CE443323FC29",
                 sender: D,
                 receiver: A,
                 amount: BigInt(3000000),
@@ -406,13 +423,7 @@ interface BatchFields {
     BatchSigners?: { BatchSigner: { Account: string } }[];
 }
 
-describe(`XRP Batch transactions on devnet (${getTestFile(__filename)})`, function () {
-    let client: MCC.XRP;
-
-    before(function () {
-        client = new MCC.XRP(XRPDevnetConnection);
-    });
-
+describe(`XRP Batch transactions (${getTestFile(__filename)})`, function () {
     for (const batch of BATCHES) {
         describe(batch.label, function () {
             describe("outer Batch transaction", function () {
@@ -676,7 +687,7 @@ describe(`XRP Batch transactions on devnet (${getTestFile(__filename)})`, functi
     }
 
     describe("5. Mixed inner types — the AccountSet inner transaction", function () {
-        const parentBatchID = "63A3F4AAD8F9FF8B3B6FFDAB67163B5EE6005982BA53A2353414C90993B41E84";
+        const parentBatchID = "3345AB6BFC06250964675FD6469839D786BE865558640F925358AC10198B5F54";
         let transaction: XrpTransaction;
 
         before(async function () {
@@ -741,10 +752,10 @@ describe(`XRP Batch transactions on devnet (${getTestFile(__filename)})`, functi
                     .filter((addressAmount) => addressAmount.address === A)
                     .reduce((total, addressAmount) => total + addressAmount.amount, BigInt(0));
 
-            expect(spentByA(outer)).to.eq(BigInt(4));
+            expect(spentByA(outer)).to.eq(BigInt(48));
             expect(spentByA(inner0)).to.eq(BigInt(2000000));
             expect(spentByA(inner1)).to.eq(BigInt(3000000));
-            expect(spentByA(outer) + spentByA(inner0) + spentByA(inner1)).to.eq(BigInt(5000004));
+            expect(spentByA(outer) + spentByA(inner0) + spentByA(inner1)).to.eq(BigInt(5000048));
         });
 
         it("should keep the multi-account outer submitter separate from the inner payers", async function () {

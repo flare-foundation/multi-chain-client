@@ -1,0 +1,88 @@
+{
+    "result": {
+        "Account": "rh6NNEWxJ2NpA2v3925b6MqoW5WMDHQb5b",
+        "BatchSigners": [
+            {
+                "BatchSigner": {
+                    "Account": "r9acjbk8aKEp9Xxz8nf6P2NWzCAGuQGrwo",
+                    "SigningPubKey": "EDAE92FD6BB042D391079EA933426A3B195E3F1DD8692AD2478230482A0AF6C55B",
+                    "TxnSignature": "A1C52F533E1AF1C291874D3D5A960F8DF955160C8F2B5D718FC2EEB29ACBAF332221BB68D10BC8E47A952C83125289683BA62004BD787D220E5090F415ABED0D"
+                }
+            },
+            {
+                "BatchSigner": {
+                    "Account": "rDPC5VgtrATGVgeeNyLie7w58PaP7QfBLi",
+                    "SigningPubKey": "EDF5057A03F7A1A5AA119F44B75AE58C6D018627DFDA718D19339CB290D2BFBD86",
+                    "TxnSignature": "0BF9DD69887C4F03D725E38DD25C6F608AB96C368D0231951A1F8FC1DDCB90FA8300BCEBC76A752CB776B05A8210B8F8F19997B4DCC02DB33A562E3F58DA0003"
+                }
+            }
+        ],
+        "Fee": "72",
+        "Flags": 524288,
+        "LastLedgerSequence": 33004,
+        "RawTransactions": [
+            {
+                "RawTransaction": {
+                    "Account": "rDPC5VgtrATGVgeeNyLie7w58PaP7QfBLi",
+                    "Amount": "3000000",
+                    "Destination": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+                    "DestinationTag": 801,
+                    "Fee": "0",
+                    "Flags": 1073741824,
+                    "Sequence": 32962,
+                    "SigningPubKey": "",
+                    "TransactionType": "Payment"
+                }
+            },
+            {
+                "RawTransaction": {
+                    "Account": "r9acjbk8aKEp9Xxz8nf6P2NWzCAGuQGrwo",
+                    "Amount": "3000000",
+                    "Destination": "rB1iFSjc4nXxqTgXR3WWMrKx6aq6FKYYZL",
+                    "DestinationTag": 802,
+                    "Fee": "0",
+                    "Flags": 1073741824,
+                    "Sequence": 32967,
+                    "SigningPubKey": "",
+                    "TransactionType": "Payment"
+                }
+            }
+        ],
+        "Sequence": 32969,
+        "SigningPubKey": "ED7FB112C208052763C823DF72EFEDF2C26B4C3A00B5A7FEE5277E20DDED0DFBDF",
+        "TransactionType": "Batch",
+        "TxnSignature": "AA03B054570AF96AEEC932D579C1CC430BC918C569BFE4B75E3FEE070F5103B4EF13520347FC87DF6CD5203945CB11997F7474C9244FDD84D3F225DD595AB60F",
+        "ctid": "C00080DA00140001",
+        "date": 849078810,
+        "hash": "7935E0DD87DBA1C8B068827CAA14D14214048E903F8CC78F8FD1894BAC62E284",
+        "inLedger": 32986,
+        "ledger_index": 32986,
+        "meta": {
+            "AffectedNodes": [
+                {
+                    "ModifiedNode": {
+                        "FinalFields": {
+                            "Account": "rh6NNEWxJ2NpA2v3925b6MqoW5WMDHQb5b",
+                            "Balance": "99999856",
+                            "Flags": 0,
+                            "OwnerCount": 0,
+                            "Sequence": 32970
+                        },
+                        "LedgerEntryType": "AccountRoot",
+                        "LedgerIndex": "49C22B6C72CF99865CE8E483E0F8DE4E9E7637C15CF98F87EE1E2A6AA5D35866",
+                        "PreviousFields": {
+                            "Balance": "99999928",
+                            "Sequence": 32969
+                        },
+                        "PreviousTxnID": "FF9739487156CCFA3DADC4A7641135C6E28CD1A3DD59A452124F74D7D1E3098E",
+                        "PreviousTxnLgrSeq": 32984
+                    }
+                }
+            ],
+            "TransactionIndex": 20,
+            "TransactionResult": "tesSUCCESS"
+        },
+        "status": "success",
+        "validated": true
+    }
+}
