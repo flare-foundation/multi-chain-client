@@ -46,6 +46,11 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
         this.applyPendingFixes = options.applyPendingFixes ?? false;
     }
 
+    private get hasDelegateOrSponsor(): boolean {
+        const tx = this.data.result as { Delegate?: unknown; Sponsor?: unknown };
+        return tx.Delegate !== undefined || tx.Sponsor !== undefined;
+    }
+
     protected get data(): IXrpGetTransactionRes {
         return this.privateData;
     }
@@ -338,6 +343,9 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
         // (effective) source amount are native XRP. In xrpl.js serialization
         // XRP amounts are strings (drops) and IOU amounts are objects.
         if (this.type !== "Payment") {
+            return false;
+        }
+        if (this.applyPendingFixes && this.hasDelegateOrSponsor) {
             return false;
         }
         const payment = this.data.result as Payment;
