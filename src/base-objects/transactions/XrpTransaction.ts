@@ -523,6 +523,10 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                         // exhaustive switch guard: if a compile time error appears here, you have forgotten one of the cases
 
                         ((_: never): void => {})(resultTec);
+                        if (this.applyPendingFixes) {
+                            // A tec code this version does not list: the transaction failed and only the fee was charged.
+                            return TransactionSuccessStatus.SENDER_FAILURE;
+                        }
                 }
                 break;
             }

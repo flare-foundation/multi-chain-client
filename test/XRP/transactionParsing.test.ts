@@ -5,6 +5,7 @@ import * as fs from "fs";
 import * as path from "path";
 import {
     BalanceDecreasingSummaryStatus,
+    TransactionSuccessStatus,
     XrpTransaction,
     standardAddressHash,
 } from "../../src";
@@ -16,9 +17,39 @@ function loadFixture(dir: string, name: string): IXrpGetTransactionRes {
     return JSON.parse(raw) as IXrpGetTransactionRes;
 }
 
+function withResult(res: IXrpGetTransactionRes, transactionResult: string): IXrpGetTransactionRes {
+    const copy = structuredClone(res);
+    (copy.result.meta as { TransactionResult: string }).TransactionResult = transactionResult;
+    return copy;
+}
+
 const activated = { applyPendingFixes: true };
 
 describe(`XRP transaction rules option (${getTestFile(__filename)})`, function () {
+    describe("result codes unknown to mcc", function () {
+        const failed = loadFixture("parsing", "ammWithdrawAll");
+
+        for (const code of [
+            "tecNO_DELEGATE_PERMISSION",
+            "tecNO_SPONSOR_PERMISSION",
+            "tecBAD_PROOF",
+            "tecBYTECODE_REJECTED",
+            "tecOUT_OF_GAS",
+            "tecSOME_FUTURE_CODE",
+        ]) {
+            it(`${code} throws by default and is a sender failure with the option`, function () {
+                expect(() => new XrpTransaction(withResult(failed, code)).successStatus).to.throw();
+                expect(new XrpTransaction(withResult(failed, code), activated).successStatus).to.eq(
+                    TransactionSuccessStatus.SENDER_FAILURE
+                );
+            });
+        }
+
+        it("an unknown result class throws with the option", function () {
+            expect(() => new XrpTransaction(withResult(failed, "tyxSOMETHING"), activated).successStatus).to.throw();
+        });
+    });
+
     describe("deleted AccountRoot without a previous balance (testnet AMMWithdraw that deletes the AMM)", function () {
         const FEE_PAYER = "rGwwPUhgGcPkqYc7r5ykZYTBreJe9RucrN";
         const res = loadFixture("parsing", "ammWithdrawAll");
