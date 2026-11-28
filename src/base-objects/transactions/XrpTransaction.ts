@@ -1,6 +1,6 @@
 import { Payment, PaymentFlags } from "xrpl";
 import { Memo } from "xrpl/dist/npm/models/common";
-import { isCreatedNode, isDeletedNode, isModifiedNode } from "xrpl/dist/npm/models/transactions/metadata";
+import { DeletedNode, isCreatedNode, isDeletedNode, isModifiedNode } from "xrpl/dist/npm/models/transactions/metadata";
 import { TransactionSuccessStatus } from "../../types/genericMccTypes";
 import {
     IXrpGetTransactionRes,
@@ -23,9 +23,29 @@ import {
     XrpPaymentSummaryResponse,
 } from "../TransactionBase";
 
+export interface XrpTransactionOptions {
+    /**
+     * Temporary: applies parsing updates that change results, so a caller can switch them on from an
+     * activation time. A later release makes them the default.
+     */
+    applyPendingFixes?: boolean;
+}
+
+function hasPreviousBalance(node: DeletedNode): boolean {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access
+    return (node.DeletedNode as any).PreviousFields?.Balance !== undefined;
+}
+
 // @Managed()
 
 export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
+    private readonly applyPendingFixes: boolean;
+
+    constructor(data: IXrpGetTransactionRes, options: XrpTransactionOptions = {}) {
+        super(data);
+        this.applyPendingFixes = options.applyPendingFixes ?? false;
+    }
+
     protected get data(): IXrpGetTransactionRes {
         return this.privateData;
     }
@@ -169,6 +189,10 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                 // Created node can't affect spend amounts
             }
             if (isDeletedNode(node)) {
+                if (this.applyPendingFixes && !hasPreviousBalance(node)) {
+                    // The transaction did not change this account's balance.
+                    continue;
+                }
                 if (node.DeletedNode.LedgerEntryType === "AccountRoot" && "PreviousFields" in node.DeletedNode) {
                     if (node.DeletedNode.FinalFields && node.DeletedNode.FinalFields.Account) {
                         if (node.DeletedNode.FinalFields.Balance) {

@@ -36,6 +36,7 @@ export { XrpNodeStatus } from "./status/XrpStatus";
 export { BtcTransaction } from "./transactions/BtcTransaction";
 export { DogeTransaction } from "./transactions/DogeTransaction";
 export { XrpTransaction } from "./transactions/XrpTransaction";
+export type { XrpTransactionOptions } from "./transactions/XrpTransaction";
 
 export { TransactionBase } from "./TransactionBase";
 export { UtxoTransaction } from "./transactions/UtxoTransaction";
