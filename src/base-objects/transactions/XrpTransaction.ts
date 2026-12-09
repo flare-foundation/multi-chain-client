@@ -31,6 +31,9 @@ export interface XrpTransactionOptions {
     applyPendingFixes?: boolean;
 }
 
+// Flag of a transaction inside a Batch. Such a transaction pays no fee.
+const TF_INNER_BATCH_TXN = 0x40000000;
+
 function hasPreviousBalance(node: DeletedNode): boolean {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access
     return (node.DeletedNode as any).PreviousFields?.Balance !== undefined;
@@ -49,6 +52,10 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
     private get hasDelegateOrSponsor(): boolean {
         const tx = this.data.result as { Delegate?: unknown; Sponsor?: unknown };
         return tx.Delegate !== undefined || tx.Sponsor !== undefined;
+    }
+
+    private get isInnerBatchTransaction(): boolean {
+        return ((this.data.result.Flags as number) & TF_INNER_BATCH_TXN) !== 0;
     }
 
     protected get data(): IXrpGetTransactionRes {
@@ -570,7 +577,11 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                     status: PaymentSummaryStatus.UnexpectedNumberOfParticipants,
                 };
             }
-            const spendAmount = this.spentAmounts[0];
+            let spendAmount = this.spentAmounts[0];
+            if (this.applyPendingFixes && spendAmount === undefined && this.isInnerBatchTransaction) {
+                // A failed inner Batch payment changes no balance, so its Account spent nothing.
+                spendAmount = { address: this.data.result.Account, amount: BigInt(0) };
+            }
             const receiveAmount = this.receivedAmounts[0];
 
             const receiveAddress = receiveAmount && receiveAmount.address ? receiveAmount.address : "";

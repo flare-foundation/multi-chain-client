@@ -5,8 +5,10 @@ import * as fs from "fs";
 import * as path from "path";
 import {
     BalanceDecreasingSummaryStatus,
+    PaymentSummaryStatus,
     TransactionSuccessStatus,
     XrpTransaction,
+    ZERO_BYTES_32,
     standardAddressHash,
 } from "../../src";
 import { IXrpGetTransactionRes } from "../../src/types/xrpTypes";
@@ -79,6 +81,36 @@ describe(`XRP transaction rules option (${getTestFile(__filename)})`, function (
             const summary = tx.balanceDecreasingSummary(standardAddressHash(FEE_PAYER));
             expect(summary.status).to.eq(BalanceDecreasingSummaryStatus.Success);
             expect(summary.response!.spentAmount).to.eq(50_000_000n);
+        });
+    });
+
+    describe("failed inner Batch payment (testnet tecDST_TAG_NEEDED, Fee 0)", function () {
+        const ACCOUNT = "rD77CLq9Z2zVaY1wFZvhxProqhCmqpGBdy";
+        const DESTINATION = "rDzuQ57ttq2Ukbi7GqrzTiKack6EsnopUy";
+        const res = loadFixture("parsing", "failedInnerBatchPayment");
+
+        it("throws by default", function () {
+            expect(() => new XrpTransaction(res).xrpPaymentSummary()).to.throw();
+        });
+
+        it("is a payment of 0 from its Account with the option", function () {
+            const tx = new XrpTransaction(res, activated);
+            const summary = tx.xrpPaymentSummary();
+            expect(summary.status).to.eq(PaymentSummaryStatus.Success);
+            const response = summary.response!;
+            expect(response.sourceAddress).to.eq(ACCOUNT);
+            expect(response.spentAmount).to.eq(0n);
+            expect(response.receivedAmount).to.eq(0n);
+            expect(response.transactionStatus).to.eq(TransactionSuccessStatus.RECEIVER_FAILURE);
+            expect(response.intendedReceivingAddress).to.eq(DESTINATION);
+            expect(response.intendedReceivingAmount).to.eq(5_000_000n);
+            expect(response.sourceAddressesRoot).to.eq(ZERO_BYTES_32);
+        });
+
+        it("a failed payment outside a Batch still needs a spender with the option", function () {
+            const copy = structuredClone(res);
+            (copy.result as { Flags: number }).Flags = 0;
+            expect(() => new XrpTransaction(copy, activated).xrpPaymentSummary()).to.throw();
         });
     });
 });

@@ -1,0 +1,48 @@
+{
+    "result": {
+        "Account": "rD77CLq9Z2zVaY1wFZvhxProqhCmqpGBdy",
+        "Amount": "5000000",
+        "DeliverMax": "5000000",
+        "Destination": "rDzuQ57ttq2Ukbi7GqrzTiKack6EsnopUy",
+        "Fee": "0",
+        "Flags": 1073741824,
+        "Memos": [
+            {
+                "Memo": {
+                    "MemoData": "4642505266410002000000000000000000000000000000000000000000001234"
+                }
+            }
+        ],
+        "Sequence": 15069,
+        "SigningPubKey": "",
+        "TransactionType": "Payment",
+        "ctid": "C0003ADF00020001",
+        "hash": "272CC4E1D5AE40A72C14BBA86C6ABDEC7134FEA5B4CB50EE718B9CED4AEEDACD",
+        "meta": {
+            "AffectedNodes": [
+                {
+                    "ModifiedNode": {
+                        "FinalFields": {
+                            "Account": "rD77CLq9Z2zVaY1wFZvhxProqhCmqpGBdy",
+                            "Balance": "99999952",
+                            "Flags": 0,
+                            "OwnerCount": 0,
+                            "Sequence": 15070
+                        },
+                        "LedgerEntryType": "AccountRoot",
+                        "LedgerIndex": "671C9788D2340D792FAD7F8023798A30B446F02AE2C486347CF23E9F3CEBDF09",
+                        "PreviousFields": {
+                            "Sequence": 15069
+                        },
+                        "PreviousTxnID": "07717A8B8B6C27757F493962E6E810426B086CF1C5A543317EB058656FB13A3A",
+                        "PreviousTxnLgrSeq": 15071
+                    }
+                }
+            ],
+            "ParentBatchID": "CE1AB0B2634371752EBC21F89C8BCBADB3D1801E83A2C2DB07930C2F44315960",
+            "TransactionIndex": 2,
+            "TransactionResult": "tecDST_TAG_NEEDED"
+        },
+        "validated": true
+    }
+}
