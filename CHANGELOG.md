@@ -12,6 +12,11 @@ and this project adheres to
 
 ### Added
 
+
+# \[[v4.5.2](https://www.npmjs.com/package/@flarenetwork/mcc/v/4.5.2)\] - 2026-12-14
+
+### Added
+
 * XRP `XrpTransaction` constructor option `applyPendingFixes`, default false. It
   applies parsing updates for recent XRPL amendments and rippled releases. A
   later release makes them the default.
