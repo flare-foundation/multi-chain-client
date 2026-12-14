@@ -1,0 +1,48 @@
+{
+    "result": {
+        "Account": "rDPC5VgtrATGVgeeNyLie7w58PaP7QfBLi",
+        "Amount": "1000000",
+        "DeliverMax": "1000000",
+        "Destination": "rKnHMwqFijPxUbEvFHLcM5dCpKEpDmv3kU",
+        "DomainID": "FFF17DBF627E4CEA005E84079C7E683108D381EFF763677D58A098E5E9DFE8DA",
+        "Fee": "12",
+        "Flags": 0,
+        "LastLedgerSequence": 33006,
+        "Sequence": 32963,
+        "SigningPubKey": "EDF5057A03F7A1A5AA119F44B75AE58C6D018627DFDA718D19339CB290D2BFBD86",
+        "TransactionType": "Payment",
+        "TxnSignature": "2106A85763916843995ED67A7DC1C81E88D5EE582A04D8211878866791B436CC11A20D36EA1163AAC888AD4C1DB485BF37D33B37FB93D7BFA00FDBFB08446B0A",
+        "ctid": "C00080DC001A0001",
+        "date": 849078812,
+        "hash": "91AED464A79A5832F79309B83AE80AFE60F73DB4A61089D5D338ADEB71EB38DA",
+        "inLedger": 32988,
+        "ledger_index": 32988,
+        "meta": {
+            "AffectedNodes": [
+                {
+                    "ModifiedNode": {
+                        "FinalFields": {
+                            "Account": "rDPC5VgtrATGVgeeNyLie7w58PaP7QfBLi",
+                            "Balance": "105999988",
+                            "Flags": 0,
+                            "OwnerCount": 0,
+                            "Sequence": 32964
+                        },
+                        "LedgerEntryType": "AccountRoot",
+                        "LedgerIndex": "E9DB69ED7CA2131D6AFA0944EF4E1BABD02610099A3546B92B3DCD119AF73256",
+                        "PreviousFields": {
+                            "Balance": "106000000",
+                            "Sequence": 32963
+                        },
+                        "PreviousTxnID": "4AF63A19F7E26D83FFBECBA91B6E0E7228C1B07ECFB88E16928CBE7C9F2D9AB0",
+                        "PreviousTxnLgrSeq": 32986
+                    }
+                }
+            ],
+            "TransactionIndex": 26,
+            "TransactionResult": "tecNO_PERMISSION"
+        },
+        "status": "success",
+        "validated": true
+    }
+}

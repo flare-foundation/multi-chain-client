@@ -1,6 +1,6 @@
 import { Payment, PaymentFlags } from "xrpl";
 import { Memo } from "xrpl/dist/npm/models/common";
-import { isCreatedNode, isDeletedNode, isModifiedNode } from "xrpl/dist/npm/models/transactions/metadata";
+import { DeletedNode, isCreatedNode, isDeletedNode, isModifiedNode } from "xrpl/dist/npm/models/transactions/metadata";
 import { TransactionSuccessStatus } from "../../types/genericMccTypes";
 import {
     IXrpGetTransactionRes,
@@ -23,9 +23,41 @@ import {
     XrpPaymentSummaryResponse,
 } from "../TransactionBase";
 
+export interface XrpTransactionOptions {
+    /**
+     * Temporary: applies parsing updates that change results, so a caller can switch them on from an
+     * activation time. A later release makes them the default.
+     */
+    applyPendingFixes?: boolean;
+}
+
+// Flag of a transaction inside a Batch. Such a transaction pays no fee.
+const TF_INNER_BATCH_TXN = 0x40000000;
+
+function hasPreviousBalance(node: DeletedNode): boolean {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access
+    return (node.DeletedNode as any).PreviousFields?.Balance !== undefined;
+}
+
 // @Managed()
 
 export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
+    private readonly applyPendingFixes: boolean;
+
+    constructor(data: IXrpGetTransactionRes, options: XrpTransactionOptions = {}) {
+        super(data);
+        this.applyPendingFixes = options.applyPendingFixes ?? false;
+    }
+
+    private get hasDelegateOrSponsor(): boolean {
+        const tx = this.data.result as { Delegate?: unknown; Sponsor?: unknown };
+        return tx.Delegate !== undefined || tx.Sponsor !== undefined;
+    }
+
+    private get isInnerBatchTransaction(): boolean {
+        return ((this.data.result.Flags as number) & TF_INNER_BATCH_TXN) !== 0;
+    }
+
     protected get data(): IXrpGetTransactionRes {
         return this.privateData;
     }
@@ -169,6 +201,10 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                 // Created node can't affect spend amounts
             }
             if (isDeletedNode(node)) {
+                if (this.applyPendingFixes && !hasPreviousBalance(node)) {
+                    // The transaction did not change this account's balance.
+                    continue;
+                }
                 if (node.DeletedNode.LedgerEntryType === "AccountRoot" && "PreviousFields" in node.DeletedNode) {
                     if (node.DeletedNode.FinalFields && node.DeletedNode.FinalFields.Account) {
                         if (node.DeletedNode.FinalFields.Balance) {
@@ -314,6 +350,9 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
         // (effective) source amount are native XRP. In xrpl.js serialization
         // XRP amounts are strings (drops) and IOU amounts are objects.
         if (this.type !== "Payment") {
+            return false;
+        }
+        if (this.applyPendingFixes && this.hasDelegateOrSponsor) {
             return false;
         }
         const payment = this.data.result as Payment;
@@ -499,6 +538,10 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                         // exhaustive switch guard: if a compile time error appears here, you have forgotten one of the cases
 
                         ((_: never): void => {})(resultTec);
+                        if (this.applyPendingFixes) {
+                            // A tec code this version does not list: the transaction failed and only the fee was charged.
+                            return TransactionSuccessStatus.SENDER_FAILURE;
+                        }
                 }
                 break;
             }
@@ -534,7 +577,11 @@ export class XrpTransaction extends TransactionBase<IXrpGetTransactionRes> {
                     status: PaymentSummaryStatus.UnexpectedNumberOfParticipants,
                 };
             }
-            const spendAmount = this.spentAmounts[0];
+            let spendAmount = this.spentAmounts[0];
+            if (this.applyPendingFixes && spendAmount === undefined && this.isInnerBatchTransaction) {
+                // A failed inner Batch payment changes no balance, so its Account spent nothing.
+                spendAmount = { address: this.data.result.Account, amount: BigInt(0) };
+            }
             const receiveAmount = this.receivedAmounts[0];
 
             const receiveAddress = receiveAmount && receiveAmount.address ? receiveAmount.address : "";
